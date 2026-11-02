@@ -37,7 +37,7 @@ class ReportResult:
 
 
 def _rate(texts: list[str], mode: str, api_key: str | None, model: str | None, progress,
-          ai_scope: str = "claims") -> list[Rating]:
+          ai_scope: str = "claims", company: str | None = None) -> list[Rating]:
     if mode in ("ai", "nvidia"):
         from . import llm
         from . import rules
@@ -49,7 +49,7 @@ def _rate(texts: list[str], mode: str, api_key: str | None, model: str | None, p
             idx = [i for i, t in enumerate(texts)
                    if rules.ENVIRONMENT.search(t) or rules.GENERIC.search(t) or rules.NEUTRALITY.search(t)]
         else:
-            idx = [i for i, t in enumerate(texts) if is_environmental_claim(t)]
+            idx = [i for i, t in enumerate(texts) if is_environmental_claim(t, company)]
         ratings = [Rating(False, source="ai-nvidia" if provider == "nvidia" else "ai")] * len(texts)
         if idx:
             rated = llm.rate_sentences([texts[i] for i in idx], api_key=api_key, model=model,
@@ -65,14 +65,14 @@ def _rate(texts: list[str], mode: str, api_key: str | None, model: str | None, p
         return [classify(t) if f else Rating(False) for t, f in zip(texts, flags)]
     if progress:
         progress(1.0)
-    return [rate_sentence(t) for t in texts]
+    return [rate_sentence(t, company) for t in texts]
 
 
 def screen(pdf_bytes: bytes, company: str, mode: str = "rules", api_key: str | None = None,
            model: str | None = None, progress=None, ai_scope: str = "claims") -> ReportResult:
     pages = extract_pages(pdf_bytes)
     sentences = sentences_from_pages(pages)
-    ratings = _rate([s.text for s in sentences], mode, api_key, model, progress, ai_scope)
+    ratings = _rate([s.text for s in sentences], mode, api_key, model, progress, ai_scope, company)
 
     rows = []
     for s, r in zip(sentences, ratings):

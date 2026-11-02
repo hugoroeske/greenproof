@@ -58,14 +58,29 @@ def split_sentences(text: str) -> list[str]:
         protected = block
         for abbr in _ABBREVIATIONS:
             protected = re.sub(re.escape(abbr), abbr.replace(".", "<DOT>"), protected, flags=re.IGNORECASE)
-        parts = re.split(r"(?<=[.!?])\s+(?=[A-Z\"“(])", protected)
+        parts = []
+        # F5: bullet glyphs end a sentence (ASUS renders its bullets as "д"), so lists are not glued together
+        for item in re.split(r"(?:^|\s+)[●•▪■◆➢д]\s+", protected):
+            parts += re.split(r"(?<=[.!?])\s+(?=[A-Z\"“(])", item)
         sentences.extend(p.replace("<DOT>", ".").strip() for p in parts if p.strip())
     return sentences
+
+
+def _is_heading(sentence: str) -> bool:
+    """F7: short Title Case line without end punctuation, e.g. 'Green Manufacturing and Logistics'."""
+    words = [w for w in sentence.split() if w[:1].isalpha()]
+    if len(words) > 8 or sentence.rstrip().endswith((".", "!", "?")):
+        return False
+    small = {"and", "or", "of", "the", "for", "in", "to", "a", "an", "&", "with", "on", "by"}
+    content = [w for w in words if w.lower() not in small]
+    return bool(content) and sum(w[0].isupper() for w in content) / len(content) >= 0.8
 
 
 def _is_usable(sentence: str) -> bool:
     words = sentence.split()
     if len(words) < 4 or len(words) > 90:
+        return False
+    if _is_heading(sentence):
         return False
     letters = sum(c.isalpha() for c in sentence)
     if letters / max(len(sentence), 1) < 0.55:     # mostly numbers -> table row
