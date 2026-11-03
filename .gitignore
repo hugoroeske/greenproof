@@ -14,5 +14,5 @@ results/*.csv
 
 # macOS
 .DS_Store
-results/before/
 results/*.log
+results/before*/
