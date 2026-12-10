@@ -16,3 +16,4 @@ results/*.csv
 .DS_Store
 results/*.log
 results/before*/
+results/final/

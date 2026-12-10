@@ -55,6 +55,20 @@ def test_theme_switch_renders_every_view(choice):
     at = start_demo()
     at.segmented_control(key="theme_choice").set_value(choice).run()
     assert not at.exception
-    for view in ["Ranking", "Company detail", "Validate", "Data", "Method"]:
+    for view in ["Ranking", "Company detail", "Trend", "Validate", "Data", "Method"]:
         at.segmented_control(key="view").set_value(view).run()
         assert not at.exception, (choice, view)
+
+
+def test_trend_view_shows_demo_trend_with_page():
+    at = start_demo()
+    at.segmented_control(key="view").set_value("Trend").run()
+    assert not at.exception
+    rows = next(d.value for d in at.dataframe if "flag" in d.value.columns).set_index("company")
+    assert rows.loc["Vireo Footwear", "window"] == "2019–2025"
+    assert rows.loc["Vireo Footwear", "flag"] == "Falling at benchmark pace"
+    assert rows.loc["Lumen Devices", "flag"] == "Trend not disclosed"
+    at.selectbox(key="trend_company").set_value("Vireo Footwear").run()
+    assert not at.exception
+    used = next(d.value for d in at.dataframe if "metric" in d.value.columns and "source" in d.value.columns)
+    assert set(used["page"]) == {"1"} and set(used["source"]) == {"rules"}

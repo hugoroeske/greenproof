@@ -1,0 +1,4 @@
+# Revenue from primary filings, for the optional decoupling check (fiscal years). Only checked values.
+company,year,revenue_musd,source,page
+Google,2023,307394,"Alphabet Inc. (2026). Form 10-K for fiscal year 2025",48
+Google,2025,402836,"Alphabet Inc. (2026). Form 10-K for fiscal year 2025",48
