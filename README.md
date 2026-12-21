@@ -68,8 +68,31 @@ Rule fixes are logged in `results/rule_changes.md`.
 
 ## Validation (for the report)
 
-Open **Validate**, keep "Show the tool's rating" switched off, label the sample, read off accuracy and
-Cohen's kappa. Or download the claims CSV, fill `hand_label` and run `python validate.py file.csv`.
+**External benchmark (no own labelling needed):** `python validate_benchmark.py` tests the rule-based claim
+detection against the expert-labelled environmental-claims dataset of Stammbach et al. (2023, ACL; 2,647
+sentences, four annotators, CC BY-NC-SA 4.0 – downloaded at run time, not stored here). Result on the official
+test set: F1 53.8 %, Cohen's kappa 0.39 (fair); published references: random 33.5 %, TF-IDF SVM 69.1 %,
+ClimateBERT 83.8 %. The metrics are saved in `data/benchmark_results.json` and shown in the **Validate** view.
+
+**Optional spot check:** in **Validate**, keep "Show the tool's rating" switched off, label the sample, read off
+accuracy and Cohen's kappa. Or download the claims CSV, fill `hand_label` and run `python validate.py file.csv`.
+
+## Trend check – talk vs. trajectory (final project)
+
+Precise claims do not prove falling emissions. The **Trend check** view (and `screener/trend.py`) adds:
+
+| Step | What happens |
+|---|---|
+| Find tables | Pages that mention a scope and two or more years are laid out with pdfplumber; rules read Scope 1, 2 (market-based), 1+2 and 3 rows with years, units and **page** |
+| Human Decision Gate | Values checked by hand on the page (`data/trend_checked.csv`) win over the rule proposals; the app shows both |
+| Trajectory Score | Latest three report years; linear annual cut vs. SBTi minimum rates (4.2 %/yr Scope 1+2, 2.5 %/yr Scope 3; SBTi 2019, p. 23); 50 + 50 points, rising = 0 |
+| Own target | Achieved reduction vs. a straight line from base year to target year (`data/targets_checked.csv`) |
+| Flag | "Precise talk, rising emissions" = Claim Quality ≥ 50 and total emissions rising |
+| Scope 2 robustness | Scope 1+2 change market-based vs. location-based where both are reported (not part of the score; Bjørn et al., 2022) |
+| Decoupling (optional) | Emissions vs. revenue from primary filings (`data/revenue_checked.csv`) |
+
+Missing values stay "not disclosed" – never zero. Run all nine sample reports with `python run_trend.py`
+(after the rule-mode screening in `results/final/`).
 
 ## Tests
 

@@ -5,6 +5,7 @@ Start with:  streamlit run app.py
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import time
 from pathlib import Path
@@ -13,7 +14,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from screener import climatebert, llm
+from screener import climatebert, llm, trend
 from screener.classify import CATEGORIES
 from screener.naming import company_from_filename
 from screener.pipeline import MODES, ReportResult, category_counts, company_summary, screen
@@ -39,8 +40,13 @@ THEME_CHOICES = {"auto": ":material/brightness_auto: Auto", "light": ":material/
 QUADRANT_LIGHTS = {"Credible": "green", "Careful claims, thin data": "yellow", "Good data, weak claims": "yellow",
                    "Greenwashing risk": "red", "–": "grey"}
 VIEWS = {"Ranking": ":material/leaderboard: Ranking", "Company detail": ":material/apartment: Company detail",
+         "Trend": ":material/trending_down: Trend check",
          "Validate": ":material/fact_check: Validate", "Data": ":material/table_view: Data",
          "Method": ":material/menu_book: Method"}
+
+FLAG_LIGHTS = {"Precise talk, rising emissions": "red", "Rising emissions": "red",
+               "Falling, but slower than the benchmark": "yellow", "Falling at benchmark pace": "green",
+               "Trend not disclosed": "grey"}
 
 st.set_page_config(page_title="GreenProof – Greenwashing Screener", page_icon=":material/eco:", layout="wide")
 
@@ -69,6 +75,12 @@ def run_screening(pdf_bytes: bytes, company: str, mode: str, api_key: str | None
         cache[key] = screen(pdf_bytes, company, mode=mode, api_key=api_key, model=model, progress=progress,
                             ai_scope=ai_scope)
     return cache[key]
+
+
+@st.cache_data(show_spinner=False, max_entries=50)
+def trend_rules(pdf_bytes: bytes, company: str) -> pd.DataFrame:
+    """Rule proposals for the emissions table of one report (cached per file)."""
+    return trend.rules_from_pdf(pdf_bytes, company)
 
 
 def active_theme(choice: str | None, device: str | None) -> str:
@@ -291,7 +303,7 @@ with inputs:
         clicked = st.button("Screen reports", type="primary", icon=":material/search:", disabled=needs_key)
         if clicked or autorun:
             run_mode = "rules" if needs_key else mode          # the one-click demo always works offline
-            screened, notes = [], []
+            screened, notes, pdfs = [], [], {}
             bar = st.progress(0.0, text="Starting …")
             for i, ((fname, data), company) in enumerate(zip(files, names["company"])):
                 bar.progress(i / len(files), text=f"Screening {company} …")
@@ -309,9 +321,11 @@ with inputs:
                     if res.sentences == 0:
                         notes.append(f"{fname}: no readable text – is it a scanned PDF?")
                     screened.append(res)
+                    pdfs[company] = data                         # kept for the trend check
                 except Exception as exc:  # show the problem but keep the other reports
                     notes.append(f"{fname}: {exc}")
             st.session_state["results"] = screened
+            st.session_state["pdfs"] = pdfs
             st.session_state["screen_notes"] = notes
             st.session_state.pop("validation_key", None)
             st.rerun()
@@ -413,9 +427,109 @@ elif view == "Company detail":
     with st.expander("Where was the evidence found?", icon=":material/plagiarism:"):
         st.dataframe(ev[ev["found"]][["item", "page", "where"]], hide_index=True, width="stretch")
 
+# ================================================================ trend check
+elif view == "Trend":
+    intro("Talk vs. trajectory: do absolute emissions fall as fast as the claims suggest?")
+    pdfs = st.session_state.get("pdfs", {})
+    checked = trend.load_checked()
+    use_checked = st.toggle("Use human-checked values where available (Human Decision Gate)", value=True,
+                            key="use_checked")
+    series, rules_by = {}, {}
+    with st.spinner("Reading emissions tables …"):
+        for company in summary["company"]:
+            rules_by[company] = trend_rules(pdfs[company], company) if company in pdfs else trend.candidates_frame([])
+            series[company] = trend.series_for(company, rules_by[company],
+                                               checked if use_checked else checked.iloc[0:0])
+    quality = summary.set_index("company")["score"]
+    rows = pd.DataFrame([trend.trend_row(c, series[c], None if pd.isna(quality[c]) else float(quality[c]))
+                         for c in summary["company"]])
+    rows.insert(1, "claim_quality", rows["company"].map(quality))
+    rows["source"] = [("checked" if (series[c]["source"] == "checked").any() else "rules") if len(series[c])
+                      else "–" for c in rows["company"]]
+
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Companies with a trend", int(rows["trajectory"].notna().sum()), border=True)
+    c2.metric("Rising emissions", int(rows["flag"].str.contains("Rising|rising").sum()), border=True)
+    c3.metric("Precise talk, rising emissions", int((rows["flag"] == "Precise talk, rising emissions").sum()),
+              border=True)
+
+    plot = rows.dropna(subset=["claim_quality", "total_change_%"])
+    if not plot.empty:
+        fig5 = px.scatter(plot, x="total_change_%", y="claim_quality", text="company", color="flag",
+                          color_discrete_map={k: LIGHT_COLORS[v] for k, v in FLAG_LIGHTS.items()},
+                          labels={"total_change_%": "Change in Scope 1+2+3 emissions over the window (%)",
+                                  "claim_quality": "Claim Quality Score (talk, 0–100)"})
+        fig5.add_vline(x=0, line_dash="dot", line_color=LIGHT_COLORS["grey"])
+        fig5.add_hline(y=50, line_dash="dot", line_color=LIGHT_COLORS["grey"])
+        fig5.update_traces(textposition="top center", cliponaxis=False, textfont_color=P["text"], marker=dict(size=14))
+        fig5.update_xaxes(range=[-40, 70])
+        fig5.update_yaxes(range=[0, 105])
+        style_fig(fig5, P, 440).update_layout(legend_title=None, margin=dict(t=12),
+                                              legend=dict(orientation="h", yanchor="top", y=-0.18, x=0))
+        chart(fig5, "Talk vs. trajectory")
+
+    st.dataframe(rows, hide_index=True, width="stretch",
+                 column_config={"trajectory": st.column_config.NumberColumn("Trajectory (0–100)", format="%.0f"),
+                                "claim_quality": st.column_config.NumberColumn("Claim quality", format="%.1f"),
+                                "flag": st.column_config.TextColumn("Flag", width="medium")})
+    st.caption("Window = latest three reported years. Trajectory Score: half Scope 1+2 vs. 4.2 %/yr, half Scope 3 "
+               "vs. 2.5 %/yr linear absolute reduction (SBTi, 2019, p. 23). Empty = not disclosed, never zero.")
+
+    rob = pd.DataFrame([{"company": c, **trend.scope2_robustness(series[c])} for c in summary["company"]])
+    rob = rob[rob["location_based_pct"].notna()]
+    if not rob.empty:
+        st.markdown("<p class='gp-chart-title'>Robustness: Scope 1+2 change, market-based vs. location-based (%)</p>",
+                    unsafe_allow_html=True)
+        st.dataframe(rob, hide_index=True, width="stretch")
+        st.caption("Location-based values are not part of the score. A large gap means the market-based cut rests "
+                   "on purchased certificates rather than less grid electricity (Bjørn et al., 2022).")
+
+    targets = trend.load_targets()
+    if not targets.empty:
+        mine = targets[targets["company"].str.lower().isin(summary["company"].str.lower())]
+        if not mine.empty:
+            gaps = pd.DataFrame([{**{k: r[k] for k in ["company", "scope", "reduction_pct", "base_year", "target_year",
+                                                       "latest_year", "page_target", "page_values"]},
+                                  **trend.target_gap(r)} for r in mine.to_dict("records")])
+            st.markdown("<p class='gp-chart-title'>Own target: achieved vs. linear path (percentage points)</p>",
+                        unsafe_allow_html=True)
+            st.dataframe(gaps, hide_index=True, width="stretch")
+
+    company = st.selectbox("Company", summary["company"].tolist(), key="trend_company")
+    table = trend.series_table(series[company])
+    if table.empty:
+        st.info("No multi-year emissions table found – trend not disclosed. Add checked values to "
+                "data/trend_checked.csv to include this company.")
+    else:
+        st.markdown("<p class='gp-chart-title'>Values used, with report page</p>", unsafe_allow_html=True)
+        st.dataframe(table, hide_index=True, width="stretch")
+    with st.expander("What the rules proposed (check these against the page)", icon=":material/rule:"):
+        found = rules_by[company]
+        if found.empty:
+            st.write("The rules found no emissions table in this report.")
+        else:
+            st.dataframe(found.drop(columns=["company", "source"]), hide_index=True, width="stretch")
+
 # ================================================================ validation
 elif view == "Validate":
-    intro("How often the tool agrees with a human: label a random sample yourself, then compare.")
+    intro("How often the tool agrees with humans: an external expert benchmark, plus your own spot check.")
+    bench_file = ROOT / "data" / "benchmark_results.json"
+    if bench_file.exists():
+        bench = json.loads(bench_file.read_text(encoding="utf-8"))
+        t = bench["test"]
+        st.markdown("<p class='gp-chart-title'>External benchmark: claim detection vs. expert labels</p>",
+                    unsafe_allow_html=True)
+        b1, b2, b3, b4 = st.columns(4)
+        b1.metric("F1 (test, n = %d)" % t["n"], f"{t['f1_pct']:.1f} %", border=True)
+        b2.metric("Cohen's κ (Landis & Koch)", f"{t['kappa']:.2f} · {t['kappa_band']}", border=True)
+        b3.metric("Precision", f"{t['precision_pct']:.1f} %", border=True)
+        b4.metric("Recall", f"{t['recall_pct']:.1f} %", border=True)
+        ref = pd.DataFrame([{"model": "GreenProof rules", "F1 test (%)": t["f1_pct"]}] +
+                           [{"model": k, "F1 test (%)": v} for k, v in bench["published_test_f1_pct"].items()])
+        st.dataframe(ref.sort_values("F1 test (%)"), hide_index=True, width="stretch")
+        st.caption(f"{bench['source']}. Published results: Table 2, p. 1053. {bench['annotator_agreement']}. "
+                   "The rules were never tuned on this dataset.")
+    st.markdown("**Optional spot check:** label a random sample of your own claims below.")
     st.markdown("Label the claims *without looking at the tool's rating*, then switch the rating on. "
                 "This shows how reliable the screener is – a key result for the report.")
     n_max = len(claims)

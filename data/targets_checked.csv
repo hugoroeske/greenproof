@@ -1,0 +1,13 @@
+# Near-term absolute reduction targets, checked by hand against the report page (Human Decision Gate).
+# achieved_pct_reported is used only when the report gives no base-year value. Empty = not disclosed (never 0).
+# Pages are PDF page numbers of the files in reports/.
+company,scope,reduction_pct,base_year,target_year,base_value_tco2e,latest_year,latest_value_tco2e,achieved_pct_reported,page_target,page_values,note
+Acer,Scope 1+2,50,2019,2030,,2024,,39.6,98,97,base-year value not printed; reduction vs 2019 stated by Acer
+ASUS,Scope 1+2,50,2021,2030,17254.98,2025,10508.70,,74-75,174,2025 uses the new consolidated boundary (p.74)
+Apple,Scope 1+2+3 (gross),75,2015,2030,38400000,2024,15300000,,5,11,fiscal years; gross = before offsets
+Google,Scope 1+2+3 (ambition-based),50,2019,2030,8002500,2025,14473100,,74,90,ambition boundary excludes some Scope 3 (p.77); GHGP-aligned total is higher
+HP,Scope 1+2+3,50,2019,2030,,2025,,28,42,42,fiscal years; base-year value not printed; HP states 28% less than 2019
+LG,Scope 1+2,54.6,2017,2030,,2025,,56,20,117,LG reports 56% reduction vs 2017 for 2025 (Korea+overseas)
+Lenovo,Scope 1+2,50,2019,2030,,2026,,,21,21,fiscal years FY2018/19-FY2029/30; base-year value not disclosed; company states On-Track
+Panasonic,Scope 1+2,90,2020,2030,2311000,2025,1371000,,40,88,fiscal years; base FY2020 shown as 2019 (p.40); latest = 272 kt + 1099 kt before 79 kt credits (p.88)
+Samsung,Scope 1+2 (net zero by division),,,,,,,,4,,DX net zero 2030 and DS net zero 2050; no group base year - no linear path

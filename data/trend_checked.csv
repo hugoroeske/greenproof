@@ -1,0 +1,97 @@
+# Emissions values checked by hand against the report page (Human Decision Gate, Lecture 04).
+# Latest three reported years per company, in tonnes CO2e. Rule output (screener/trend.py) is only a proposal;
+# these rows win. Checked 2026-12-01 against the PDFs in reports/. Missing data is left out, never set to zero.
+company,metric,year,value_tco2e,page,label,note
+Acer,scope1,2022,2705.30,142,Scope 1,
+Acer,scope1,2023,2339.31,142,Scope 1,
+Acer,scope1,2024,2145.05,142,Scope 1,
+Acer,scope2_mb,2022,8784.50,142,Scope 2- market-based,
+Acer,scope2_mb,2023,8219.65,142,Scope 2- market-based,
+Acer,scope2_mb,2024,6174.10,142,Scope 2- market-based,
+Acer,scope3,2022,6694195,142,Total Scope 3 emission,
+Acer,scope3,2023,5794135,142,Total Scope 3 emission,
+Acer,scope3,2024,4984022,142,Total Scope 3 emission,
+Apple,scope1,2022,55200,82,Scope 1,fiscal years
+Apple,scope1,2023,55200,82,Scope 1,fiscal years
+Apple,scope1,2024,55200,82,Scope 1,fiscal years
+Apple,scope2_mb,2022,3000,82,Scope 2 (market-based),fiscal years
+Apple,scope2_mb,2023,3400,82,Scope 2 (market-based),fiscal years
+Apple,scope2_mb,2024,3300,82,Scope 2 (market-based),fiscal years
+Apple,scope3,2022,20545800,82,Total gross scope 3 emissions (corporate and product),fiscal years; gross = before offsets
+Apple,scope3,2023,15982800,82,Total gross scope 3 emissions (corporate and product),fiscal years; gross = before offsets
+Apple,scope3,2024,15110000,82,Total gross scope 3 emissions (corporate and product),fiscal years; gross = before offsets
+ASUS,scope12,2023,15325.35,174,Scope1&2 (GHG Inventory),Scope 2 method not stated in the table; 2025 sum matches market-based Scope 2 (p.77)
+ASUS,scope12,2024,10449.94,174,Scope1&2 (GHG Inventory),Scope 2 method not stated in the table
+ASUS,scope12,2025,10508.70,174,Scope1&2 (GHG Inventory),= 1946.89 Scope 1 (p.76) + 8561.81 market-based Scope 2 (p.77)
+ASUS,scope3,2023,1905467.46,174,Scope 3,
+ASUS,scope3,2024,2518262.52,174,Scope 3,
+ASUS,scope3,2025,3020176.36,174,Scope 3,
+Google,scope1,2023,75100,90,Scope 1,
+Google,scope1,2024,71700,90,Scope 1,
+Google,scope1,2025,86100,90,Scope 1,
+Google,scope2_mb,2023,3288000,90,Scope 2 (market-based),
+Google,scope2_mb,2024,2898600,90,Scope 2 (market-based),
+Google,scope2_mb,2025,2815000,90,Scope 2 (market-based),
+Google,scope12_mb,2023,3363100,90,Scope 1 and 2 (market-based),
+Google,scope12_mb,2024,2970300,90,Scope 1 and 2 (market-based),
+Google,scope12_mb,2025,2901100,90,Scope 1 and 2 (market-based),
+Google,scope3,2023,11557000,90,Total scope 3 (GHGP-aligned),GHG Protocol boundary; ambition-based (goal) boundary is lower: 7543000 / 9263000 / 11572000
+Google,scope3,2024,12967000,90,Total scope 3 (GHGP-aligned),
+Google,scope3,2025,15946000,90,Total scope 3 (GHGP-aligned),
+HP,scope1,2023,52100,105,Scope 1,
+HP,scope1,2024,48400,105,Scope 1,
+HP,scope1,2025,51300,105,Scope 1,
+HP,scope2_mb,2023,94300,105,Scope 2 (market-based method),
+HP,scope2_mb,2024,79200,105,Scope 2 (market-based method),
+HP,scope2_mb,2025,69300,105,Scope 2 (market-based method),
+HP,scope12_mb,2023,146400,105,GHG emissions from operations (Scope 1 and 2 MBM),
+HP,scope12_mb,2024,127600,105,GHG emissions from operations (Scope 1 and 2 MBM),
+HP,scope12_mb,2025,120500,105,GHG emissions from operations (Scope 1 and 2 MBM),
+HP,scope3,2023,16931000,106,Scope 3,non-product categories restated in 2025 (p.106)
+HP,scope3,2024,17199000,106,Scope 3,
+HP,scope3,2025,16282000,106,Scope 3,
+Lenovo,scope1,2024,4969,92,Scope 1,fiscal year 2023/24 shown as 2024
+Lenovo,scope1,2025,5849,92,Scope 1,fiscal year 2024/25
+Lenovo,scope1,2026,3916,92,Scope 1,fiscal year 2025/26
+Lenovo,scope2_mb,2024,17997,92,Scope 2 (market-based),fiscal year 2023/24
+Lenovo,scope2_mb,2025,12409,92,Scope 2 (market-based),fiscal year 2024/25
+Lenovo,scope2_mb,2026,12462,92,Scope 2 (market-based),fiscal year 2025/26
+Lenovo,scope3,2024,15100063,92,Scope 3,fiscal year 2023/24
+Lenovo,scope3,2025,17731678,92,Scope 3,fiscal year 2024/25
+Lenovo,scope3,2026,18169695,92,Scope 3,fiscal year 2025/26; method and boundary updated in FY2025/26 (p.92)
+LG,scope12,2023,874231,116,Total GHG emissions (Scope 1+Scope 2),Scope 2 method not stated in the table; overseas Scope 2 2025 equals the market-based figure (p.144)
+LG,scope12,2024,906576,116,Total GHG emissions (Scope 1+Scope 2),
+LG,scope12,2025,841528,116,Total GHG emissions (Scope 1+Scope 2),
+LG,scope3,2023,69161568,116,GHG Emissions (Scope 3) Total,
+LG,scope3,2024,72759601,116,GHG Emissions (Scope 3) Total,
+LG,scope3,2025,71617583,116,GHG Emissions (Scope 3) Total,
+Panasonic,scope1,2023,406000,88,Scope 1 (406 kt),fiscal years
+Panasonic,scope1,2024,316000,88,Scope 1 (316 kt),fiscal years
+Panasonic,scope1,2025,272000,88,Scope 1 (272 kt),fiscal years
+Panasonic,scope2,2023,1433000,88,Scope 2 (1433 kt),Scope 2 method not stated in the table
+Panasonic,scope2,2024,1207000,88,Scope 2 (1207 kt),
+Panasonic,scope2,2025,1099000,88,Scope 2 (1099 kt),
+Panasonic,scope3,2023,127371000,88,Scope 3 (127371 kt),fiscal years
+Panasonic,scope3,2024,124995000,88,Scope 3 (124995 kt),
+Panasonic,scope3,2025,144246000,88,Scope 3 (144246 kt),
+Samsung,scope1,2023,3733000,69,Direct emissions (Scope 1),1000 tonnes in the report; 2023-2024 revised (p.69)
+Samsung,scope1,2024,4725000,69,Direct emissions (Scope 1),
+Samsung,scope1,2025,4646000,69,Direct emissions (Scope 1),
+Samsung,scope2_mb,2023,9558000,69,"Indirect emissions (Scope 2, Market based)",Korean emission factors changed for 2025 (p.69)
+Samsung,scope2_mb,2024,10164000,69,"Indirect emissions (Scope 2, Market based)",
+Samsung,scope2_mb,2025,9511000,69,"Indirect emissions (Scope 2, Market based)",
+Samsung,scope3,2023,107035000,69,Scope 3 emissions,
+Samsung,scope3,2024,100703000,69,Scope 3 emissions,
+Samsung,scope3,2025,103388000,69,Scope 3 emissions,
+Acer,scope2_lb,2022,14341.84,142,Scope 2- location-based,robustness only (not in score)
+Acer,scope2_lb,2023,14252.26,142,Scope 2- location-based,robustness only (not in score)
+Acer,scope2_lb,2024,14459.71,142,Scope 2- location-based,robustness only (not in score)
+Google,scope2_lb,2023,9085700,90,Scope 2 (location-based),robustness only (not in score)
+Google,scope2_lb,2024,11067100,90,Scope 2 (location-based),robustness only (not in score)
+Google,scope2_lb,2025,15148700,90,Scope 2 (location-based),robustness only (not in score)
+HP,scope12_lb,2023,245400,105,GHG emissions from operations (Scope 1 and 2 LBM),robustness only (not in score)
+HP,scope12_lb,2024,234100,105,GHG emissions from operations (Scope 1 and 2 LBM),robustness only (not in score)
+HP,scope12_lb,2025,232300,105,GHG emissions from operations (Scope 1 and 2 LBM),robustness only (not in score)
+Lenovo,scope12_lb,2024,201828,92,Scope 1 and Scope 2 (location-based),fiscal year 2023/24; robustness only (not in score)
+Lenovo,scope12_lb,2025,180710,92,Scope 1 and Scope 2 (location-based),fiscal year 2024/25; robustness only (not in score)
+Lenovo,scope12_lb,2026,206993,92,Scope 1 and Scope 2 (location-based),fiscal year 2025/26; robustness only (not in score)
